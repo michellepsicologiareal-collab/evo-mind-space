@@ -60,6 +60,12 @@
 
     --sage: 96 50% 35%;
     --sage-foreground: 0 0% 100%;
+
+    /* Tags de tipo de atendimento (fora da paleta roxa) */
+    --tag-clinical: 174 72% 27%;
+    --tag-clinical-soft: 170 55% 92%;
+    --tag-supervision: 22 80% 42%;
+    --tag-supervision-soft: 32 90% 92%;
     --serene: 265 53% 64%;
     --serene-foreground: 0 0% 100%;
 
@@ -159,6 +165,11 @@
 
     --sage: 96 40% 60%;
     --sage-foreground: 258 30% 12%;
+
+    --tag-clinical: 170 60% 62%;
+    --tag-clinical-soft: 174 45% 18%;
+    --tag-supervision: 30 90% 66%;
+    --tag-supervision-soft: 24 50% 20%;
     --serene: 262 62% 76%;
     --serene-foreground: 258 30% 12%;
 
