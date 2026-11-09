@@ -63,6 +63,14 @@ export default {
           foreground: "hsl(var(--sand-foreground))",
         },
         gold: "hsl(var(--gold))",
+        "tag-clinical": {
+          DEFAULT: "hsl(var(--tag-clinical))",
+          soft: "hsl(var(--tag-clinical-soft))",
+        },
+        "tag-supervision": {
+          DEFAULT: "hsl(var(--tag-supervision))",
+          soft: "hsl(var(--tag-supervision-soft))",
+        },
         sage: {
           DEFAULT: "hsl(var(--sage))",
           foreground: "hsl(var(--sage-foreground))",
