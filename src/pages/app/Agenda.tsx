@@ -109,7 +109,32 @@ interface Patient {
   confirmation_to_responsible: boolean;
   homework_token?: string | null;
   clinic_address?: string | null;
+  category?: string | null;
 }
+
+/** Etiqueta colorida: Atendimento clínico (verde-água) ou Supervisão (laranja). */
+function SessionKindTag({ supervision, className }: { supervision: boolean; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold leading-5 whitespace-nowrap",
+        supervision
+          ? "bg-tag-supervision-soft text-tag-supervision border-tag-supervision/25"
+          : "bg-tag-clinical-soft text-tag-clinical border-tag-clinical/25",
+        className,
+      )}
+    >
+      <span className={cn("h-1.5 w-1.5 rounded-full", supervision ? "bg-tag-supervision" : "bg-tag-clinical")} aria-hidden />
+      {supervision ? "Supervisão" : "Atendimento clínico"}
+    </span>
+  );
+}
+
+const isSupervisionKind = (svcName?: string | null, category?: string | null) =>
+  category === "supervisao" || /supervis/i.test(svcName ?? "");
+
+const isGenericKindName = (name?: string | null) =>
+  !name || /^(atendimento cl[ií]nico|supervis[aã]o)$/i.test(name.trim());
 
 interface Service {
   id: string;
@@ -1153,7 +1178,7 @@ const Agenda = () => {
     const [mapped, pRes, svRes] = await Promise.all([
       fetchMonthSessions(currentMonth),
       cachedQuery(`patients:agenda:${user.id}`, async () =>
-        await supabase.from("patients").select("id, full_name, session_price, phone, has_financial_responsible, financial_responsible_name, financial_responsible_phone, confirmation_to_responsible, homework_token, clinic_address").eq("user_id", user.id).eq("is_active", true).order("full_name")
+        await supabase.from("patients").select("id, full_name, session_price, phone, has_financial_responsible, financial_responsible_name, financial_responsible_phone, confirmation_to_responsible, homework_token, clinic_address, category").eq("user_id", user.id).eq("is_active", true).order("full_name")
       ),
       cachedQuery(`services:agenda:${user.id}`, async () =>
         await (supabase as any).from("services").select("id, name, price, is_active").eq("user_id", user.id).eq("is_active", true).order("name")
@@ -2946,10 +2971,17 @@ const Agenda = () => {
                 if (compact) return null;
                 const svcName = s.service_id
                   ? services.find(sv => sv.id === s.service_id)?.name
-                  : "Atendimento clínico";
-                return svcName ? (
-                  <p className="text-xs text-foreground/60">{svcName}</p>
-                ) : null;
+                  : null;
+                const category = patients.find(pt => pt.id === s.patient_id)?.category;
+                const supervision = isSupervisionKind(svcName, category);
+                return (
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <SessionKindTag supervision={supervision} />
+                    {!isGenericKindName(svcName) && (
+                      <span className="text-xs text-foreground/60">{svcName}</span>
+                    )}
+                  </div>
+                );
               })()}
             </>
           ) : (
@@ -4517,9 +4549,15 @@ const Agenda = () => {
                                         {isSupervisionRow ? "Supervisão" : s.patient_name || "Paciente"}
                                         {isSupervisionRow && s.discussed_patient_name && <span className="text-muted-foreground"> · {s.discussed_patient_name}</span>}
                                       </p>
-                                      {svcName && !isSupervisionRow && (
-                                        <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{svcName}</p>
-                                      )}
+                                      <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
+                                        <SessionKindTag
+                                          supervision={isSupervisionRow || isSupervisionKind(svcName, patients.find(pt => pt.id === s.patient_id)?.category)}
+                                          className="px-2 py-0 text-[10px] leading-4"
+                                        />
+                                        {svcName && !isSupervisionRow && !isGenericKindName(svcName) && (
+                                          <span className="text-[10px] sm:text-xs text-muted-foreground truncate">{svcName}</span>
+                                        )}
+                                      </div>
                                     </div>
                                     {/* Status + Payment */}
                                     <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">
