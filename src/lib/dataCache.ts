@@ -34,7 +34,9 @@ export async function cachedQuery<T>(
   const promise = (async () => {
     try {
       const value = await fetcher();
-      store.set(key, { at: Date.now(), value });
+      // Não guarda respostas com erro, para a próxima chamada tentar de novo
+      const hasError = !!(value && typeof value === "object" && (value as { error?: unknown }).error);
+      if (!hasError) store.set(key, { at: Date.now(), value });
       return value;
     } finally {
       inflight.delete(key);

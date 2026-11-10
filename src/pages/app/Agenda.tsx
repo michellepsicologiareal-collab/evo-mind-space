@@ -1190,7 +1190,8 @@ const Agenda = () => {
       return;
     }
     setSessions(mapped);
-    setPatients((pRes.data as Patient[]) ?? []);
+    // Se a lista de pacientes falhar ao carregar, mantém a anterior em vez de esvaziar
+    if (!pRes.error && pRes.data) setPatients(pRes.data as Patient[]);
     setServices((svRes.data as Service[]) ?? []);
     monthCacheRef.current.set(key, { ...monthCacheRef.current.get(key), sessions: mapped });
     prefetchAdjacentMonths(currentMonth);
@@ -1847,6 +1848,24 @@ const Agenda = () => {
   };
 
 
+  // Busca o paciente na lista carregada; se não estiver lá (lista desatualizada,
+  // falha de carregamento ou paciente inativo), consulta direto no banco.
+  const resolvePatient = async (patientId: string | null | undefined): Promise<Patient | undefined> => {
+    if (!patientId) return undefined;
+    const local = patients.find((p) => p.id === patientId);
+    if (local) return local;
+    const { data } = await supabase
+      .from("patients")
+      .select("id, full_name, session_price, phone, has_financial_responsible, financial_responsible_name, financial_responsible_phone, confirmation_to_responsible, homework_token, clinic_address, category")
+      .eq("id", patientId)
+      .maybeSingle();
+    if (!data) return undefined;
+    const fetched = data as unknown as Patient;
+    setPatients((prev) => (prev.some((p) => p.id === fetched.id) ? prev : [...prev, fetched]));
+    if (user) invalidateCache(`patients:agenda:${user.id}`);
+    return fetched;
+  };
+
   // Abre o modo de revisão da mensagem antes do envio
   const copyConfirmationLink = async (s: Session) => {
     let token = s.confirmation_token;
@@ -1857,7 +1876,7 @@ const Agenda = () => {
     }
     const url = `${window.location.origin}/confirmar-sessao/${compactToken(token)}`;
     const isOnline = ((s as any).modality || "").toLowerCase() === "online";
-    const patient = patients.find((p) => p.id === s.patient_id);
+    const patient = await resolvePatient(s.patient_id);
     let extra = "";
     let contentType: "meeting_link" | "clinic_address" | "none" = "none";
     let contentValue = "";
@@ -2040,7 +2059,7 @@ const Agenda = () => {
     ].filter(Boolean).join("\n");
 
     // Determine WhatsApp number: financial responsible or patient
-    const patient = patients.find((p) => p.id === s.patient_id);
+    const patient = await resolvePatient(s.patient_id);
     let phoneNumber = "";
     if (patient?.has_financial_responsible && patient.financial_responsible_phone) {
       phoneNumber = normalizePhoneForWhatsApp(patient.financial_responsible_phone) ?? "";
@@ -2077,7 +2096,7 @@ const Agenda = () => {
 
   const sendRpdLinkToPatient = async (s: Session) => {
     if (!user || !s.patient_id) return;
-    const patient = patients.find((p) => p.id === s.patient_id);
+    const patient = await resolvePatient(s.patient_id);
     if (!patient) {
       toast.error("Paciente não encontrado.");
       return;
