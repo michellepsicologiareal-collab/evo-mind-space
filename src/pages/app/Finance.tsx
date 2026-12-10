@@ -130,6 +130,7 @@ import { WhatsAppNumberPreview } from "@/components/app/WhatsAppNumberPreview";
 import { cachedQuery, invalidateCache } from "@/lib/dataCache";
 import { ListSkeleton } from "@/components/app/Skeletons";
 import { notifySessionDataChanged } from "@/lib/dataEvents";
+import { groupSessionSeries, sessionSeriesFor } from "@/lib/sessionSeries";
 
 
 type PaymentStatus = "pending" | "paid";
@@ -560,21 +561,22 @@ const Finance = () => {
     // agosto e "(2/2)" em setembro). Para o card mostrar o plano completo, buscamos
     // TODAS as sessões dos planos que têm ao menos uma sessão no mês — agrupadas
     // pelo identificador único do plano presente nas notas ([xxxxxxxx]).
-    const planIds = Array.from(
+    const planPatientIds = Array.from(
       new Set(
         monthRows
-          .map((r) => planGroupIdOf(r.notes))
+          .filter((r) => isRecurringSession(r.notes))
+          .map((r) => r.patient?.id)
           .filter((v): v is string => !!v)
       )
     );
-    if (planIds.length > 0) {
-      const orFilter = planIds.map((id) => `notes.ilike.%[${id}]%`).join(",");
-      const { data: planData } = await supabase
+    if (planPatientIds.length > 0) {
+      const { data: planData, error: planError } = await supabase
         .from("sessions")
         .select(selectCols)
         .eq("user_id", user.id)
-        .neq("status", "cancelled")
-        .or(orFilter);
+        .in("patient_id", planPatientIds)
+        .ilike("notes", "%Plano %sess%");
+      if (planError) toast.error("Não foi possível carregar todas as sessões dos planos. Tente atualizar.");
       setPlanRowsAll((planData ?? []) as any);
     } else {
       setPlanRowsAll([]);
@@ -1166,16 +1168,15 @@ const Finance = () => {
 
   const planBillings: PlanBilling[] = useMemo(() => {
     const base = fortnightFilter_(rows.filter((r) => r.status !== "cancelled" && isRecurringSession(r.notes)));
-    const map = new Map<string, Row[]>();
-    for (const r of base) {
-      const k = getSeriesKey(r);
-      if (!k) continue;
-      const arr = map.get(k) ?? [];
-      arr.push(r);
-      map.set(k, arr);
-    }
+    const activeIds = new Set(base.map((r) => r.id));
+    const history = new Map(planRowsAll.map((r) => [r.id, r]));
+    for (const r of base) history.set(r.id, r);
     const out: PlanBilling[] = [];
-    for (const [key, list] of map) {
+    for (const series of groupSessionSeries([...history.values()])) {
+      if (!series.some((r) => activeIds.has(r.id))) continue;
+      const list = series.filter((r) => r.status !== "cancelled");
+      if (!list.length) continue;
+      const key = planGroupIdOf(list[0].notes) ? `gid::${planGroupIdOf(list[0].notes)}` : `series::${series[0].id}`;
       const declared = Number(list[0].notes?.match(/Plano (\d+) sess/)?.[1] ?? list.length);
       const allDone = list.every((r) => r.status === "completed");
       if (!allDone || list.length < declared) continue;
@@ -1192,13 +1193,13 @@ const Finance = () => {
         status,
         dueDate,
         sentAt,
-        lastSessionAt: list.map((r) => r.scheduled_at).sort().pop()!,
+        lastSessionAt: list[list.length - 1].scheduled_at,
       });
     }
     const order: Record<BillingStatus, number> = { vencida: 0, perto: 1, a_enviar: 2, enviada: 3, pago: 4, na: 5 };
     return out.sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name, "pt-BR"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, fortnightFilter, billingReminderDays]);
+  }, [rows, planRowsAll, fortnightFilter, billingReminderDays]);
 
   const planBillingStats = useMemo(() => {
     const count = (s: BillingStatus) => planBillings.filter((p) => p.status === s).length;
@@ -1343,6 +1344,28 @@ const Finance = () => {
       : list.filter((r) => r.status === "completed" || r.status === "scheduled" || r.status === "confirmed");
     const pending = cobravel.filter((r) => r.payment_status === "pending");
     return pending.length ? pending : cobravel;
+  };
+
+  const prepareSeriesBilling = async (anchor: Row, context: { key: string; name: string; patientId: string | null }) => {
+    if (!user || !context.patientId || sendingBillingKey) return;
+    setSendingBillingKey(context.key);
+    try {
+      const { data, error } = await supabase.from("sessions")
+        .select("id, scheduled_at, status, payment_status, payment_method, payment_reference, receita_saude_status, price, paid_at, session_type, notes, billing_sent_at, payment_due_date, patient:patients!sessions_patient_id_fkey(id, full_name), service:services(name)")
+        .eq("user_id", user.id).eq("patient_id", context.patientId)
+        .ilike("notes", "%Plano %sess%");
+      if (error) throw error;
+      const series = sessionSeriesFor((data ?? []) as Row[], anchor.id)
+        .filter((r) => r.status !== "cancelled" && r.payment_status === "pending");
+      if (!series.length) { toast.info("Este plano não tem sessões pendentes."); return; }
+      const billing = billingStatusOf(series, billingReminderDays, "plan");
+      setSettle(null);
+      setConfirmSend({ key: `${context.patientId}::series-${anchor.id}`, name: context.name,
+        patientId: context.patientId, sessions: series, isPlan: true,
+        dueDate: billing.dueDate, status: billing.status, isResend: !!billing.sentAt });
+    } catch {
+      toast.error("Não foi possível carregar o plano completo. Tente novamente.");
+    } finally { setSendingBillingKey(null); }
   };
 
   /**
@@ -3254,8 +3277,13 @@ const Finance = () => {
                                 variant="outline"
                                 size="sm"
                                 className="h-11 min-w-0 gap-1.5 border-accent/40 px-2 text-xs leading-tight text-accent hover:bg-accent/10 hover:text-accent sm:h-8 sm:px-3"
-                                disabled={pay === "Pago" || sendingBillingKey === g.key}
+                                disabled={pay === "Pago" || !!sendingBillingKey}
                                 onClick={() => {
+                                  const series = groupSessionSeries(g.sessions);
+                                  if (!g.isPlan && series.length === 1 && series[0].length === g.sessions.length) {
+                                    void prepareSeriesBilling(series[0][0], g);
+                                    return;
+                                  }
                                   setConfirmSend({
                                     key: g.key,
                                     name: g.name,
@@ -3543,6 +3571,14 @@ const Finance = () => {
                 ) : (
                   <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
                     <p className="text-sm font-medium text-foreground">Sessões do período</p>
+                    {groupSessionSeries(settle.sessions).map((series) => {
+                      const anchor = series.find((r) => r.status !== "cancelled" && r.payment_status === "pending");
+                      if (!anchor) return null;
+                      return <Button key={series[0].id} variant="accent" className="h-auto min-h-11 w-full gap-2 whitespace-normal" disabled={settling || !!sendingBillingKey} onClick={() => void prepareSeriesBilling(anchor, settle)}>
+                        {sendingBillingKey === settle.key ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <MessageCircle className="h-4 w-4 shrink-0" />}
+                        Cobrar plano completo · {format(new Date(series[0].scheduled_at), "dd/MM/yyyy")}
+                      </Button>;
+                    })}
                     <ul className="space-y-2">
                       {settle.sessions
                         .filter((r) => r.status !== "cancelled")

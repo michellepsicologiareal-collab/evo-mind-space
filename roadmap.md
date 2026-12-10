@@ -14,6 +14,7 @@
 
 ## Financeiro
 - [x] Ajustar cor dos botões de ação dos cards (Dar baixa verde sólido, Cobrança em roxo de destaque)
+- [x] Corrigir e testar cobrança de plano com duas sessões em cada mês, sem alterar dados reais.
 
 ## Ajustes mobile e filtros — Financeiro e Agenda
 - [x] Padronizar área de toque, alinhamento e carregamento das ações financeiras no mobile

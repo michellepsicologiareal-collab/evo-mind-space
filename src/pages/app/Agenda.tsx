@@ -1465,7 +1465,7 @@ const Agenda = () => {
     const intervalDays = form.recurrence_interval === "biweekly" ? 14 : 7;
 
     const isSinglePayment = isRecurring && form.payment_plan === "single_payment";
-    const groupId = isSinglePayment ? crypto.randomUUID().slice(0, 8) : null;
+    const groupId = isRecurring ? crypto.randomUUID().slice(0, 8) : null;
 
     const sessionsToInsert = [];
     for (let i = 0; i < totalSessions; i++) {
@@ -1474,7 +1474,7 @@ const Agenda = () => {
         ? parse(`${custom} ${parsed.data.time}`, "yyyy-MM-dd HH:mm", new Date())
         : addDays(baseDate, i * intervalDays);
       const planLabel = isRecurring
-        ? `Plano ${totalSessions} sessões (${i + 1}/${totalSessions})${isSinglePayment ? ` — Pgto único [${groupId}]` : " — Pgto por sessão"}`
+        ? `Plano ${totalSessions} sessões (${i + 1}/${totalSessions})${isSinglePayment ? ` — Pgto único [${groupId}]` : ` — Pgto por sessão [${groupId}]`}`
         : null;
       const noteText = [parsed.data.notes, planLabel].filter(Boolean).join("\n");
 

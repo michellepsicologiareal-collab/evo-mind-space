@@ -1,5 +1,7 @@
 # Project architecture
 
+- Resolve treatment series from the full owner-scoped patient history before month filtering, using group IDs or legacy numbering restarts; cross-month billing must not merge distinct series or change their payment modality.
+
 - Keep patient financial panels separate from the Finance page and reuse shared billing predicates and existing payment/WhatsApp actions, so financial rules remain consistent across views.
 - Date edits in patient financial panels update only the chosen session's scheduled_at and refresh shared session data, preserving time and financial/package fields.
 
