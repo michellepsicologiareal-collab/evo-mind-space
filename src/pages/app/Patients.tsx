@@ -21,6 +21,7 @@ import { PatientSessionHistory } from "@/components/app/PatientSessionHistory";
 import { PatientMoodChart } from "@/components/app/PatientMoodChart";
 import { PatientSessionRecords } from "@/components/app/PatientSessionRecords";
 import { PatientSessionsQuickView } from "@/components/app/PatientSessionsQuickView";
+import { AttendanceStatementButton } from "@/components/app/AttendanceStatementButton";
 import { CardSkeleton } from "@/components/app/Skeletons";
 import { PatientHomework } from "@/components/app/PatientHomework";
 import { IntegratedCaseSummary } from "@/components/app/IntegratedCaseSummary";
@@ -2215,6 +2216,7 @@ const Patients = () => {
 
                     {/* Financeiro */}
                     <TabsContent value="finance" className="mt-6 space-y-5">
+                      <AttendanceStatementButton patientId={p.id} patientName={p.full_name} />
                       <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 shadow-[var(--shadow-card)]">
                         <InfoRow label="Valor da sessão" value={p.session_price != null ? `R$ ${Number(p.session_price).toFixed(2).replace(".", ",")}` : null} />
                         <InfoRow label="Pagas" value={pay?.paid ? pay.paid : null} />

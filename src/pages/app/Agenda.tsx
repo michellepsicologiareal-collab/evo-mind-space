@@ -17,6 +17,7 @@ import {
 import { SessionReadView } from "@/components/app/SessionReadView";
 import { HomeworkPlanForm, type HomeworkPlanFormTask } from "@/components/app/HomeworkPlanForm";
 import { PatientSessionsQuickView } from "@/components/app/PatientSessionsQuickView";
+import { AttendanceStatementButton } from "@/components/app/AttendanceStatementButton";
 import { TccRecords } from "@/components/app/TccRecords";
 import {
   PersonalEventDialog, PersonalEventCard, usePersonalEvents, eventsForDay,
@@ -5448,6 +5449,7 @@ const Agenda = () => {
             {/* Financial tab */}
             <TabsContent value="financial" className="mt-4">
               <div className="space-y-4">
+                {drawerPatientId && <AttendanceStatementButton patientId={drawerPatientId} patientName={drawerPatientData?.full_name ?? "Paciente"} />}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-center">
                     <p className="text-xs font-medium text-emerald-700 mb-1">Total Pago</p>

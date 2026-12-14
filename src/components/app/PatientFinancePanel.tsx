@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ListSkeleton } from "@/components/app/Skeletons";
 import { BillingBadge } from "@/components/app/BillingBadge";
+import { AttendanceStatementButton } from "@/components/app/AttendanceStatementButton";
 import PatientWhatsAppLog from "@/components/app/PatientWhatsAppLog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -224,6 +225,7 @@ export function PatientFinancePanel({ patient, month, onClose, onManage, onChart
             <SelectContent><SelectItem value="month">Mês selecionado</SelectItem><SelectItem value="all">Todo o histórico</SelectItem></SelectContent>
           </Select>
           <Button variant="outline" size="sm" onClick={() => { if (patient) onChart(patient.id); }}><ArrowUpRight /> Ficha do paciente</Button>
+          {patient && <AttendanceStatementButton patientId={patient.id} patientName={patient.name} />}
         </div>
       </SheetHeader>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8">

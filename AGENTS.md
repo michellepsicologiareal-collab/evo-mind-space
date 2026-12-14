@@ -1,4 +1,6 @@
 # Project architecture
+ 
+- Generate patient attendance statements from paginated owner-scoped full session history, grouping with the shared series resolver and keeping forecast separate from billable pending totals; exports must not change financial records.
 
 - Resolve treatment series from the full owner-scoped patient history before month filtering, using group IDs or legacy numbering restarts; cross-month billing must not merge distinct series or change their payment modality.
 

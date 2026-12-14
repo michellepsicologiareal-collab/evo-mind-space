@@ -13,6 +13,8 @@
 - [x] Invalidar e atualizar caches após dar baixa, enviar cobrança e registrar sessões
 
 ## Financeiro
+- [x] Incluir extrato PDF completo de planos e sessões pagas/pendentes; verificar totais e todas as páginas com dados fictícios.
+- [ ] Testar o download do extrato pela ficha no computador e celular — bloqueado pelo redirecionamento da sessão de teste para login.
 - [x] Ajustar cor dos botões de ação dos cards (Dar baixa verde sólido, Cobrança em roxo de destaque)
 - [x] Corrigir e testar cobrança de plano com duas sessões em cada mês, sem alterar dados reais.
 
