@@ -490,7 +490,10 @@ const Finance = () => {
   // Distribuição de honorários (carteira ativa — independente do mês/filtros)
   type FeePatient = { id: string; name: string; price: number };
   const [feeBands, setFeeBands] = useState<{ low: FeePatient[]; mid: FeePatient[]; high: FeePatient[]; invalid: number; total: number }>({ low: [], mid: [], high: [], invalid: 0, total: 0 });
-  const [feeBandOpen, setFeeBandOpen] = useState<null | "low" | "mid" | "high">(null);
+  const [feeBandOpen, setFeeBandOpen] = useState<null | "all" | "low" | "mid" | "high">(searchParams.get("view") === "honorarios" ? "all" : null);
+  const feePatients = useMemo(() => feeBandOpen === "all"
+    ? [...feeBands.low, ...feeBands.mid, ...feeBands.high].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+    : feeBandOpen ? feeBands[feeBandOpen] : [], [feeBandOpen, feeBands]);
   useEffect(() => {
     if (!user) return;
     (async () => {
@@ -2161,22 +2164,47 @@ const Finance = () => {
 
 
 
+      <section aria-label="Faixas de honorários" className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-lg font-semibold">Valores por paciente</h2>
+            <p className="text-sm text-muted-foreground">Honorários cadastrados por sessão de toda a carteira ativa, independentemente do mês e dos filtros.</p>
+          </div>
+          <Button variant="outline" className="shrink-0" onClick={() => setFeeBandOpen("all")}>Ver todos os valores</Button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {([
+            ["low", "Até R$ 100,00"],
+            ["mid", "R$ 100,01 a R$ 180,00"],
+            ["high", "Acima de R$ 180,00"],
+          ] as const).map(([key, label]) => (
+            <button key={key} type="button" onClick={() => setFeeBandOpen(key)} className="rounded-xl border border-border bg-background/50 p-4 text-left transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="block text-sm font-medium">{label}</span>
+              <span className="mt-1 block text-lg font-semibold text-primary">{feeBands[key].length} pacientes</span>
+              <span className="block text-xs text-muted-foreground">Ver nomes e valores</span>
+            </button>
+          ))}
+        </div>
+        {feeBands.invalid > 0 && <p className="text-sm text-muted-foreground">{feeBands.invalid} paciente(s) ativo(s) sem valor válido cadastrado não entram nas faixas.</p>}
+      </section>
+
       {/* Drawer lateral com pacientes por faixa de honorários */}
       <Sheet open={feeBandOpen !== null} onOpenChange={(o) => !o && setFeeBandOpen(null)}>
         <SheetContent side="right" className="w-full sm:max-w-md">
           <SheetHeader>
             <SheetTitle>
+              {feeBandOpen === "all" && "Honorários — Todos os valores"}
               {feeBandOpen === "low" && "Honorários — Até R$ 100,00"}
               {feeBandOpen === "mid" && "Honorários — R$ 100,01 a R$ 180,00"}
               {feeBandOpen === "high" && "Honorários — Acima de R$ 180,00"}
             </SheetTitle>
             <SheetDescription>
-              {feeBandOpen ? `${feeBands[feeBandOpen].length} paciente(s) ativo(s) nesta faixa` : ""}
+              {feeBandOpen ? `${feePatients.length} paciente(s) ativo(s) · valor cadastrado por sessão` : ""}
             </SheetDescription>
           </SheetHeader>
           <div className="mt-4 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1">
             <ul className="divide-y divide-border">
-              {feeBandOpen && feeBands[feeBandOpen].map((p) => (
+              {feePatients.map((p) => (
                 <li key={p.id}>
                   <button
                     type="button"
@@ -2191,6 +2219,7 @@ const Finance = () => {
                 </li>
               ))}
             </ul>
+            {feePatients.length === 0 && <p className="py-6 text-sm text-muted-foreground">Nenhum paciente com valor cadastrado nesta faixa.</p>}
           </div>
         </SheetContent>
       </Sheet>
