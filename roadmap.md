@@ -13,6 +13,7 @@
 - [x] Invalidar e atualizar caches após dar baixa, enviar cobrança e registrar sessões
 
 ## Financeiro
+- [ ] Exibir e verificar resumo de sessões e extrato na aba Financeiro da ficha, no computador e celular.
 - [x] Incluir extrato PDF completo de planos e sessões pagas/pendentes; verificar totais e todas as páginas com dados fictícios.
 - [ ] Testar o download do extrato pela ficha no computador e celular — bloqueado pelo redirecionamento da sessão de teste para login.
 - [x] Ajustar cor dos botões de ação dos cards (Dar baixa verde sólido, Cobrança em roxo de destaque)
