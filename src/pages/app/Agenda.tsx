@@ -2870,7 +2870,7 @@ const Agenda = () => {
                   <DollarSign className="h-3 w-3 text-current" />
                   R$ {Number(s.price).toFixed(2)}
                 </span>
-                <span className="text-[11px] font-medium text-foreground/75">
+                <span className={cn("inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold leading-snug shadow-sm", /Plano \d+ sess/i.test(s.notes ?? "") ? "border-primary/40 bg-primary/15 text-foreground" : "border-gold/50 bg-gold/15 text-foreground")}>
                   {/Plano \d+ sess/i.test(s.notes ?? "") ? `Plano de atendimento${s.notes?.match(/\((\d+\/\d+)\)/)?.[1] ? ` · Sessão ${s.notes.match(/\((\d+\/\d+)\)/)![1]}` : ""}` : "Sessão avulsa"}
                 </span>
               </>
@@ -4610,7 +4610,7 @@ const Agenda = () => {
                                           </span>
                                         );
                                       })()}
-                                      {!isSupervisionRow && s.price != null && <span className="text-[11px] font-medium text-foreground/75">{/Plano \d+ sess/i.test(s.notes ?? "") ? `Plano de atendimento${s.notes?.match(/\((\d+\/\d+)\)/)?.[1] ? ` · Sessão ${s.notes.match(/\((\d+\/\d+)\)/)![1]}` : ""}` : "Sessão avulsa"}</span>}
+                                      {!isSupervisionRow && s.price != null && <span className={cn("inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold leading-snug shadow-sm", /Plano \d+ sess/i.test(s.notes ?? "") ? "border-primary/40 bg-primary/15 text-foreground" : "border-gold/50 bg-gold/15 text-foreground")}>{/Plano \d+ sess/i.test(s.notes ?? "") ? `Plano de atendimento${s.notes?.match(/\((\d+\/\d+)\)/)?.[1] ? ` · Sessão ${s.notes.match(/\((\d+\/\d+)\)/)![1]}` : ""}` : "Sessão avulsa"}</span>}
                                       {s.confirmation_sent_at && (
                                         <span
                                           className="inline-flex items-center gap-1 text-[10px] font-medium text-sky-700 bg-sky-50 border border-sky-200 rounded-full px-1.5 py-0.5"
