@@ -2,6 +2,7 @@
  
 - Generate patient attendance statements from paginated owner-scoped full session history, grouping with the shared series resolver and keeping forecast separate from billable pending totals; exports must not change financial records.
 - Reuse the same full-history loader and statement builder for the patient-file session summary, on-screen statement and PDF so their totals and package boundaries stay consistent.
+- Keep homework checklist validation in a shared non-React module to avoid circular imports between the homework list and form.
 
 - Resolve treatment series from the full owner-scoped patient history before month filtering, using group IDs or legacy numbering restarts; cross-month billing must not merge distinct series or change their payment modality.
 

@@ -22,7 +22,7 @@ import {
   normalizeActions,
   serializeActions,
   type ActionItem,
-} from "./PatientHomework";
+} from "@/lib/homeworkActions";
 
 export interface HomeworkPlanFormTask {
   id: string;

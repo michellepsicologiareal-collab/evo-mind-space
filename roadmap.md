@@ -13,13 +13,14 @@
 - [x] Invalidar e atualizar caches após dar baixa, enviar cobrança e registrar sessões
 
 ## Financeiro
-- [ ] Exibir e verificar resumo de sessões e extrato na aba Financeiro da ficha, no computador e celular.
+- [x] Exibir e verificar resumo de sessões e extrato na aba Financeiro da ficha, no computador e celular.
 - [x] Incluir extrato PDF completo de planos e sessões pagas/pendentes; verificar totais e todas as páginas com dados fictícios.
-- [ ] Testar o download do extrato pela ficha no computador e celular — bloqueado pelo redirecionamento da sessão de teste para login.
+- [x] Testar o download do extrato pela ficha no computador e celular.
 - [x] Ajustar cor dos botões de ação dos cards (Dar baixa verde sólido, Cobrança em roxo de destaque)
 - [x] Corrigir e testar cobrança de plano com duas sessões em cada mês, sem alterar dados reais.
 
 ## Ajustes mobile e filtros — Financeiro e Agenda
+- [x] Identificar sessão avulsa ou plano de atendimento com posição (ex.: sessão 1/3) ao lado do pagamento na Agenda.
 - [x] Padronizar área de toque, alinhamento e carregamento das ações financeiras no mobile
 - [x] Manter filtro Pagos/Pendentes e permitir limpar somente a busca por paciente
 - [x] Corrigir texto de sessões e incluir data no card de sessão da Agenda
