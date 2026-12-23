@@ -3675,12 +3675,12 @@ const Finance = () => {
                               </span>
                               <span className="tabular-nums font-medium">{formatBRL(Number(r.price ?? 0))}</span>
                               <span className={`text-[11px] px-2 py-0.5 rounded-full border ${badgeTone}`}>{badge}</span>
-                              <span className="grid w-full grid-cols-3 items-stretch gap-2 sm:ml-auto sm:flex sm:w-auto sm:items-center sm:gap-1.5">
+                              <span className="flex w-full min-w-0 flex-col gap-2 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5">
                                 {!pago && (
                                   <Button
                                     size="sm"
                                     variant="outline"
-                                    className="h-11 min-w-0 gap-1 border-accent/40 px-2 text-xs text-accent hover:bg-accent/10 hover:text-accent sm:h-7 sm:flex-none"
+                                    className="h-auto min-h-11 w-full min-w-0 gap-2 whitespace-normal border-accent/40 px-3 py-2 text-sm text-accent hover:bg-accent/10 hover:text-accent sm:w-auto sm:text-xs"
                                     disabled={settling || sendingBillingKey === settle.key}
                                     onClick={() => {
                                       const b = billingStatusOf([r], billingReminderDays, "per_session");
@@ -3706,7 +3706,7 @@ const Finance = () => {
                                 {podeBaixar && (
                                   <Button
                                     size="sm"
-                                    className="h-11 min-w-0 px-2 text-xs bg-moss text-moss-foreground hover:bg-moss/90 sm:h-7 sm:flex-none"
+                                    className="h-auto min-h-11 w-full min-w-0 whitespace-normal px-3 py-2 text-sm bg-moss text-moss-foreground hover:bg-moss/90 sm:w-auto sm:text-xs"
                                     disabled={settling}
                                     onClick={() =>
                                       settlePayment(
@@ -3722,7 +3722,7 @@ const Finance = () => {
                                    <Button
                                      size="sm"
                                      variant="outline"
-                                     className="h-11 min-w-0 gap-1 px-2 text-xs sm:h-7 sm:flex-none"
+                                     className="h-auto min-h-11 w-full min-w-0 gap-2 whitespace-normal px-3 py-2 text-sm sm:w-auto sm:text-xs"
                                      disabled={settling}
                                      onClick={() =>
                                        undoPayment(
@@ -3738,7 +3738,7 @@ const Finance = () => {
                                  <Button
                                    size="sm"
                                    variant="ghost"
-                                  className="h-11 min-w-0 px-2 text-xs sm:h-7"
+                                  className="h-auto min-h-11 w-full min-w-0 whitespace-normal px-3 py-2 text-sm sm:w-auto sm:text-xs"
                                   onClick={() => { setSettle(null); setEditing(r); }}
                                 >
                                   Detalhes
@@ -3750,7 +3750,7 @@ const Finance = () => {
                     </ul>
                     {pendentes.length > 1 && (
                       <Button
-                        className="w-full bg-moss text-moss-foreground hover:bg-moss/90"
+                        className="h-auto min-h-11 w-full whitespace-normal px-3 py-2 bg-moss text-moss-foreground hover:bg-moss/90"
                         disabled={settling}
                         onClick={() =>
                           settlePayment(
