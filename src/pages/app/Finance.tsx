@@ -277,6 +277,10 @@ const Finance = () => {
   } | null>(null);
   const [settleSelected, setSettleSelected] = useState<Set<string>>(new Set());
   const [settling, setSettling] = useState(false);
+  const paymentCardsRef = useRef(new Map<string, HTMLLIElement>());
+  const [paymentReturn, setPaymentReturn] = useState<NonNullable<typeof settle> | null>(null);
+  const skipPaymentCloseFocusRef = useRef(false);
+  const paymentHistoryOriginRef = useRef<{ id: string; name: string } | null>(null);
 
   // Pagamentos atrasados (vindo do Painel via ?filter=atrasados): sessões passadas,
   // não canceladas, com pagamento pendente — mesma regra usada no indicador do Painel.
@@ -528,9 +532,10 @@ const Finance = () => {
   const monthStart = useMemo(() => startOfMonth(monthCursor), [monthCursor]);
   const monthEnd = useMemo(() => endOfMonth(monthCursor), [monthCursor]);
 
-  const load = async () => {
+  const load = async (showLoading = false) => {
     if (!user) return;
-    setLoading(true);
+    // Atualizações financeiras não desmontam a lista nem perdem sua posição.
+    if (showLoading) setLoading(true);
     const selectCols = "id, scheduled_at, status, payment_status, payment_method, payment_reference, receita_saude_status, price, paid_at, is_expense, session_type, notes, billing_sent_at, payment_due_date, patient:patients!sessions_patient_id_fkey(id, full_name), service:services(name)";
 
     const { data, error } = await supabase
@@ -588,7 +593,7 @@ const Finance = () => {
   };
 
   useEffect(() => {
-    load();
+    load(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, monthCursor]);
 
@@ -1609,7 +1614,8 @@ const Finance = () => {
     await recordPaymentChange(ids, "paid");
     toast.success(`Baixa registrada para ${g.name} (${ids.length} ${ids.length === 1 ? "sessão" : "sessões"}).`);
     notifySessionDataChanged();
-    load();
+    await load();
+    setPaymentReturn(g);
   };
 
 
@@ -1617,6 +1623,26 @@ const Finance = () => {
     setSettle(g);
     setSettleSelected(new Set(settleableSessions(g).map((r) => r.id)));
   };
+
+  // Após a baixa, retorna ao mesmo paciente, mesmo se o filtro ocultar seu card.
+  useEffect(() => {
+    const target = paymentReturn;
+    if (!target || loading || settle) return;
+    setPaymentReturn(null);
+    const origin = paymentHistoryOriginRef.current;
+    paymentHistoryOriginRef.current = null;
+    if (origin) {
+      setFinanceHistory(origin);
+      return;
+    }
+    const card = paymentCardsRef.current.get(target.key);
+    if (card) {
+      card.scrollIntoView({ block: "center", behavior: "instant" });
+      card.focus({ preventScroll: true });
+    } else if (target.patientId) {
+      setFinanceHistory({ id: target.patientId, name: target.name });
+    }
+  }, [paymentReturn, loading, settle]);
 
   // ── Exportação (CSV / PDF) dos registros financeiros do mês ─────────────
   const SESSION_STATUS_LABEL: Record<string, string> = {
@@ -1771,10 +1797,13 @@ const Finance = () => {
     }
     await recordPaymentChange(ids, "paid");
     toast.success(label);
+    const returnPatient = settle;
     notifySessionDataChanged();
+    await load();
+    skipPaymentCloseFocusRef.current = true;
+    setPaymentReturn(returnPatient);
     setSettle(null);
     setSettleSelected(new Set());
-    load();
   };
 
   /** Desfaz a baixa: volta as sessões informadas para "pendente". */
@@ -3209,6 +3238,9 @@ const Finance = () => {
                     return (
                       <li
                         key={g.key}
+                        ref={(node) => { if (node) paymentCardsRef.current.set(g.key, node); else paymentCardsRef.current.delete(g.key); }}
+                        tabIndex={-1}
+                        aria-label={`Pagamentos de ${g.name}`}
                         onClick={(e) => {
                           if ((e.target as HTMLElement).closest("button,input,a,[role='combobox']")) return;
                           openSettle(g);
@@ -3475,10 +3507,13 @@ const Finance = () => {
 
       <PaymentDetailsDialog
         row={editing}
-        onClose={() => setEditing(null)}
-        onSaved={() => {
+        onClose={() => { setEditing(null); paymentHistoryOriginRef.current = null; }}
+        onSaved={async () => {
+          const origin = paymentHistoryOriginRef.current;
+          paymentHistoryOriginRef.current = null;
+          await load();
           setEditing(null);
-          load();
+          if (origin) setFinanceHistory(origin);
         }}
       />
 
@@ -3486,10 +3521,15 @@ const Finance = () => {
       <Sheet
         open={!!settle}
         onOpenChange={(o) => {
-          if (!o) { setSettle(null); setSettleSelected(new Set()); }
+          if (!o) { setSettle(null); setSettleSelected(new Set()); paymentHistoryOriginRef.current = null; }
         }}
       >
-        <SheetContent side="right" className="w-full sm:max-w-lg overflow-y-auto">
+        <SheetContent side="right" className="w-full sm:max-w-lg overflow-y-auto" onCloseAutoFocus={(event) => {
+          if (skipPaymentCloseFocusRef.current) {
+            event.preventDefault();
+            skipPaymentCloseFocusRef.current = false;
+          }
+        }}>
           <SheetHeader className="text-left">
             <SheetTitle className="font-display">{settle?.name ?? ""}</SheetTitle>
             <SheetDescription>
@@ -3763,6 +3803,7 @@ const Finance = () => {
         onManage={(session, sessions) => {
           const summary = summarizePatientFinance(sessions);
           const isPlan = isPlanNotes(session.notes);
+          paymentHistoryOriginRef.current = financeHistory;
           setFinanceHistory(null);
           openSettle({
             key: `${session.patient?.id ?? session.id}::${isPlan ? `plan-${planGroupIdOf(session.notes) ?? session.id}` : "avulsa"}`,

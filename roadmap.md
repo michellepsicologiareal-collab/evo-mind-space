@@ -13,6 +13,7 @@
 - [x] Invalidar e atualizar caches após dar baixa, enviar cobrança e registrar sessões
 
 ## Financeiro
+- [x] Após dar baixa, retornar ao mesmo paciente; verificar baixa rápida, painel e filtro Pendentes com pagamentos simulados no computador e celular.
 - [x] Exibir e verificar resumo de sessões e extrato na aba Financeiro da ficha, no computador e celular.
 - [x] Incluir extrato PDF completo de planos e sessões pagas/pendentes; verificar totais e todas as páginas com dados fictícios.
 - [x] Testar o download do extrato pela ficha no computador e celular.
