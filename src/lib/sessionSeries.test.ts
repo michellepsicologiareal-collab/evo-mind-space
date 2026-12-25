@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { groupSessionSeries, sessionSeriesFor } from "./sessionSeries";
+import { groupSessionSeries, sessionSeriesFor, indexSessionSeries } from "./sessionSeries";
+import { summarizePatientFinance } from "./patientFinance";
 
 const series = (prefix: string, dates: string[], marker = "Pgto por sessão") => dates.map((date, i) => ({
   id: `${prefix}-${i + 1}`, scheduled_at: `${date}T11:00:00Z`, patient: { id: "patient" },
@@ -7,6 +8,18 @@ const series = (prefix: string, dates: string[], marker = "Pgto por sessão") =>
 }));
 
 describe("cross-month treatment plan billing", () => {
+  it("identifies all four recurring sessions without including a paid standalone session or changing monthly finances", () => {
+    const plan = series("plan", ["2026-12-23", "2027-01-06", "2027-01-13", "2027-01-20"], "Pgto por sessão [f59b98ae]")
+      .map((row, i) => ({ ...row, price: 100, status: i === 0 ? "completed" : "scheduled" }));
+    const fresh = { ...plan[0], price: 95 };
+    const standalone = { ...plan[0], id: "standalone", notes: null, price: 100, payment_status: "paid" };
+    const index = indexSessionSeries(plan, [standalone, fresh]);
+    expect(index.has(standalone.id)).toBe(false);
+    expect(index.get(fresh.id)?.map((row) => row.id)).toEqual(plan.map((row) => row.id));
+    expect(index.get(fresh.id)?.reduce((sum, row) => sum + row.price, 0)).toBe(395);
+    expect(index.get(fresh.id)?.every((row) => row.notes?.includes("Pgto por sessão"))).toBe(true);
+    expect(summarizePatientFinance([standalone, fresh] as any)).toMatchObject({ paid: 100, pending: 95, total: 195, forecast: 0 });
+  });
   it("includes two December and two January sessions in the same charge", () => {
     const rows = series("michele", ["2026-12-11", "2026-12-18", "2027-01-08", "2027-01-15"]);
     const target = sessionSeriesFor(rows, "michele-1");

@@ -130,7 +130,7 @@ import { WhatsAppNumberPreview } from "@/components/app/WhatsAppNumberPreview";
 import { cachedQuery, invalidateCache } from "@/lib/dataCache";
 import { ListSkeleton } from "@/components/app/Skeletons";
 import { notifySessionDataChanged } from "@/lib/dataEvents";
-import { groupSessionSeries, sessionSeriesFor } from "@/lib/sessionSeries";
+import { groupSessionSeries, sessionSeriesFor, indexSessionSeries } from "@/lib/sessionSeries";
 
 
 type PaymentStatus = "pending" | "paid";
@@ -2602,6 +2602,7 @@ const Finance = () => {
             patientId: string | null;
             sessions: Row[];
             isPlan: boolean;
+            clinicalSeries: Row[];
             planSize: string;
             planSessions: number;
             unitPrice: number;
@@ -2633,13 +2634,15 @@ const Finance = () => {
           }
 
           const map = new Map<string, PGroup>();
+          const seriesBySession = indexSessionSeries(planRowsAll, chargeBase);
           for (const r of chargeBase) {
             const patientId = r.patient?.id ?? null;
             // Separa por modalidade: sessões avulsas e cada plano viram cards distintos
             // (ex.: paciente avulsa que também tem dois planos de atendimento).
             // A chave do plano usa o identificador único das notas — nunca o número de
             // sessões — para não misturar planos diferentes de mesmo tamanho.
-            const planId = isPlanNotes(r.notes) ? (planGroupIdOf(r.notes) ?? `size-${r.notes?.match(/Plano (\d+) sess/i)?.[1] ?? "x"}`) : null;
+            const clinicalSeries = seriesBySession.get(r.id) ?? [];
+            const planId = clinicalSeries.length ? (planGroupIdOf(r.notes) ?? `series-${clinicalSeries[0].id}`) : null;
             const key = patientId
               ? `${patientId}::${planId !== null ? `plan-${planId}` : "avulsa"}`
               : `s::${r.id}`;
@@ -2651,6 +2654,7 @@ const Finance = () => {
                 patientId,
                 sessions: [],
                 isPlan: false,
+                clinicalSeries,
                 planSize: planId?.startsWith("size-") ? planId.slice(5) : "",
                 planSessions: 0,
                 unitPrice: 0,
@@ -3258,7 +3262,7 @@ const Finance = () => {
                               <p className="font-medium text-foreground leading-snug truncate">{g.name}</p>
                               <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                                 <span className="rounded-full border border-lilac/30 bg-lilac/10 px-2 py-0.5 font-medium text-foreground/80">
-                                  {g.isPlan ? "Plano de Atendimento" : "Sessão avulsa"}
+                                  {g.clinicalSeries.length ? "Plano de Atendimento" : "Sessão avulsa"}
                                 </span>
                                 <span>
                                   ·{" "}
@@ -3269,6 +3273,11 @@ const Finance = () => {
                                       : "valor por sessão"}
                                 </span>
                               </p>
+                              {!g.isPlan && g.clinicalSeries.length > 0 && (
+                                <p className="mt-1 text-xs text-foreground/80">
+                                  {g.clinicalSeries.filter((s) => s.status === "completed").length}/{g.clinicalSeries.length} sessões realizadas no plano · Total do plano: {formatBRL(g.clinicalSeries.filter((s) => s.status !== "cancelled").reduce((sum, s) => sum + Number(s.price ?? 0), 0))} · Pagamento por sessão
+                                </p>
+                              )}
                               <p className="mt-1.5 text-xs text-muted-foreground">
                                 {g.isPlan
                                   ? `${g.realizadas}/${g.total} sessões realizadas`
@@ -3340,9 +3349,8 @@ const Finance = () => {
                                 className="h-11 min-w-0 gap-1.5 border-accent/40 px-2 text-xs leading-tight text-accent hover:bg-accent/10 hover:text-accent sm:h-8 sm:px-3"
                                 disabled={pay === "Pago" || !!sendingBillingKey}
                                 onClick={() => {
-                                  const series = groupSessionSeries(g.sessions);
-                                  if (!g.isPlan && series.length === 1 && series[0].length === g.sessions.length) {
-                                    void prepareSeriesBilling(series[0][0], g);
+                                  if (!g.isPlan && g.clinicalSeries.length > 0) {
+                                    void prepareSeriesBilling(g.clinicalSeries[0], g);
                                     return;
                                   }
                                   setConfirmSend({
@@ -3360,7 +3368,7 @@ const Finance = () => {
                                 aria-label={`${alreadySent ? "Reenviar" : "Enviar"} cobrança de ${g.name} pelo WhatsApp`}
                               >
                                 {sendingBillingKey === g.key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageCircle className="h-3.5 w-3.5" />}
-                                <span className="truncate">{alreadySent ? "Reenviar cobrança" : "Enviar cobrança"}</span>
+                                <span className="min-w-0 whitespace-normal">{g.clinicalSeries.length && !g.isPlan ? "Cobrar plano" : alreadySent ? "Reenviar cobrança" : "Enviar cobrança"}</span>
                               </Button>
                               {pay === "Pago" ? (
                               <Button
@@ -3887,8 +3895,8 @@ const Finance = () => {
 
       {/* Tela de conferência antes de enviar cobrança */}
       <Dialog open={!!confirmSend} onOpenChange={(open) => { if (!open) setConfirmSend(null); }}>
-        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto [&>*]:min-w-0">
+          <DialogHeader className="pr-6">
             <DialogTitle>Confirmar envio de cobrança</DialogTitle>
           </DialogHeader>
           {confirmSend && (

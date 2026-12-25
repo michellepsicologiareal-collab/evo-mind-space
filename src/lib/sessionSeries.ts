@@ -44,3 +44,14 @@ export function groupSessionSeries<T extends SeriesRow>(rows: T[]): T[][] {
 export function sessionSeriesFor<T extends SeriesRow>(rows: T[], sessionId: string): T[] {
   return groupSessionSeries(rows).find((list) => list.some((row) => row.id === sessionId)) ?? [];
 }
+
+/** Index clinical series independently of their financial payment modality. */
+export function indexSessionSeries<T extends SeriesRow>(history: T[], current: T[] = []): Map<string, T[]> {
+  const fresh = new Map(history.map((row) => [row.id, row]));
+  current.forEach((row) => fresh.set(row.id, row));
+  const index = new Map<string, T[]>();
+  groupSessionSeries([...fresh.values()]).forEach((series) => {
+    series.forEach((row) => index.set(row.id, series));
+  });
+  return index;
+}
