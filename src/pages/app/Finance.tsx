@@ -1831,7 +1831,7 @@ const Finance = () => {
 
 
   return (
-    <div className="space-y-8 animate-fade-up">
+    <div className="space-y-6 animate-fade-up">
       <HelpCard
         id="financeiro"
         title="Financeiro"
@@ -1841,7 +1841,7 @@ const Finance = () => {
           { label: "Conexões", content: "Alimentado pelas sessões da Agenda e pelos valores cadastrados em cada paciente. As alterações refletem no histórico financeiro de cada ficha." },
         ]}
       />
-      <header className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+      <header className="flex flex-col gap-5 rounded-2xl border border-primary/15 bg-gradient-to-br from-card to-primary/5 p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex items-start gap-3 sm:gap-4 min-w-0">
           <span className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
             <Wallet className="h-5 w-5" />
@@ -2193,13 +2193,13 @@ const Finance = () => {
 
 
 
-      <section aria-label="Faixas de honorários" className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
+      <section aria-label="Faixas de honorários" className="rounded-2xl border border-border/70 bg-card p-4 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold">Valores por paciente</h2>
             <p className="text-sm text-muted-foreground">Honorários cadastrados por sessão de toda a carteira ativa, independentemente do mês e dos filtros.</p>
           </div>
-          <Button variant="outline" className="shrink-0" onClick={() => setFeeBandOpen("all")}>Ver todos os valores</Button>
+          <Button variant="outline" className="min-h-11 w-full rounded-xl sm:w-auto sm:shrink-0" onClick={() => setFeeBandOpen("all")}>Ver todos os valores</Button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {([
@@ -2207,7 +2207,7 @@ const Finance = () => {
             ["mid", "R$ 100,01 a R$ 180,00"],
             ["high", "Acima de R$ 180,00"],
           ] as const).map(([key, label]) => (
-            <button key={key} type="button" onClick={() => setFeeBandOpen(key)} className="rounded-xl border border-border bg-background/50 p-4 text-left transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button key={key} type="button" onClick={() => setFeeBandOpen(key)} className="group rounded-xl border border-primary/15 bg-primary/5 p-4 text-left transition-colors hover:border-primary/40 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span className="block text-sm font-medium">{label}</span>
               <span className="mt-1 block text-lg font-semibold text-primary">{feeBands[key].length} pacientes</span>
               <span className="block text-xs text-muted-foreground">Ver nomes e valores</span>
@@ -2797,8 +2797,8 @@ const Finance = () => {
                 <h2 className="w-full font-display text-xl font-semibold tracking-tight md:w-auto md:text-2xl">
                   Pacientes ativos no mês
                 </h2>
-                <div className="grid w-full grid-cols-4 gap-2 lg:ml-auto lg:flex lg:w-auto lg:items-center">
-                  <div className="col-span-4 grid grid-cols-[36px_minmax(0,1fr)_36px] items-center sm:col-span-2 lg:flex">
+                <div className="grid w-full grid-cols-2 gap-2 rounded-xl bg-secondary/30 p-2 lg:ml-auto lg:flex lg:w-auto lg:items-center">
+                  <div className="col-span-2 grid grid-cols-[40px_minmax(0,1fr)_40px] items-center rounded-lg bg-card lg:flex">
                     <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setMonthCursor(subMonths(monthCursor, 1))} aria-label="Mês anterior">
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
@@ -2812,7 +2812,7 @@ const Finance = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-10 min-w-0 gap-1 px-1.5 text-[10px] sm:text-xs lg:h-8 lg:px-3"
+                    className="h-11 min-w-0 gap-2 rounded-lg px-3 text-sm lg:text-xs"
                     onClick={exportCSV}
                     aria-label="Exportar registros do mês em CSV"
                   >
@@ -2822,7 +2822,7 @@ const Finance = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-10 min-w-0 gap-1 px-1.5 text-[10px] sm:text-xs lg:h-8 lg:px-3"
+                    className="h-11 min-w-0 gap-2 rounded-lg px-3 text-sm lg:text-xs"
                     onClick={exportPDF}
                     aria-label="Exportar registros do mês em PDF"
                   >
@@ -2832,7 +2832,7 @@ const Finance = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-10 min-w-0 gap-1 px-1 text-[10px] sm:px-2 sm:text-xs lg:h-8 lg:px-3"
+                    className="h-11 min-w-0 gap-2 rounded-lg px-3 text-sm lg:text-xs"
                     onClick={() => setAuditOpen(true)}
                     aria-label="Abrir auditoria de pagamentos e cobranças"
                   >
@@ -2842,7 +2842,7 @@ const Finance = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-10 min-w-0 gap-1 px-1 text-[10px] sm:px-2 sm:text-xs lg:h-8 lg:px-3"
+                    className="h-11 min-w-0 gap-2 rounded-lg px-3 text-sm lg:text-xs"
                     onClick={() => setHistoryOpen(true)}
                     aria-label="Abrir histórico de cobranças enviadas"
                   >
@@ -2852,7 +2852,7 @@ const Finance = () => {
                 </div>
               </div>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+              <div className="mt-5 grid grid-cols-2 gap-2.5 text-sm sm:grid-cols-3 xl:grid-cols-6 [&>button]:min-w-0 [&>button]:rounded-xl [&>button]:border [&>button]:border-border/70 [&>button]:bg-background/60 [&>button]:p-3 [&>button]:text-left [&>button]:no-underline [&>button]:transition-colors [&>button:hover]:border-primary/40 [&>button:hover]:bg-primary/5 [&>button:focus-visible]:ring-2 [&>button:focus-visible]:ring-ring [&>button>strong]:mt-2 [&>button>strong]:block [&>button>strong]:text-base [&>button>strong]:font-semibold sm:[&>button>strong]:text-lg">
                 <button type="button" className="text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground" title="Ver quem pagou" onClick={() => setItemList({ title: "Pago", rows: allGroups.flatMap((g) => g.sessions).filter((r) => r.payment_status === "paid") })}>
                   Pago <strong className="text-moss tabular-nums">{formatBRL(totalPagoCards)}</strong>
                 </button>
@@ -2908,7 +2908,7 @@ const Finance = () => {
                     </div>
                   </DialogContent>
                 </Dialog>
-                <span className="text-muted-foreground hidden sm:inline" title="Valor das sessões futuras já agendadas (somente sessão avulsa)">
+                <span className="hidden sm:block sm:col-span-3 xl:col-span-6 text-xs text-muted-foreground" title="Valor das sessões futuras já agendadas (somente sessão avulsa)">
                   Previsto avulso futuro <strong className="text-foreground tabular-nums">{formatBRL(totalPrevistoCards)}</strong>
                 </span>
                 <button
@@ -3095,7 +3095,7 @@ const Finance = () => {
               </Sheet>
 
               {/* Filtros da lista: busca por nome, situação do pagamento e tipo de cobrança */}
-              <div className="mt-5 rounded-2xl border border-border bg-card p-3">
+              <div className="mt-5 rounded-2xl border border-primary/15 bg-background/60 p-4 sm:p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="relative min-w-0 sm:max-w-sm sm:flex-1">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -3104,7 +3104,7 @@ const Finance = () => {
                       onChange={(event) => setBillingSearch(event.target.value)}
                       placeholder="Buscar paciente por nome"
                       aria-label="Buscar paciente por nome na lista de cobranças"
-                      className="h-10 pl-9 pr-9 text-sm"
+                      className="h-11 rounded-xl bg-card pl-9 pr-9 text-sm"
                     />
                     {billingSearch && (
                       <button
@@ -3119,7 +3119,7 @@ const Finance = () => {
                   </div>
                   <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-end sm:gap-2">
                     <span className="shrink-0 text-xs text-muted-foreground">Situação do pagamento</span>
-                    <div className="grid w-full min-w-0 grid-cols-3 rounded-lg bg-secondary/70 p-1 max-[370px]:grid-cols-1 sm:w-auto" role="group" aria-label="Filtrar por situação do pagamento">
+                    <div className="grid w-full min-w-0 grid-cols-3 rounded-xl bg-secondary/70 p-1 sm:w-auto" role="group" aria-label="Filtrar por situação do pagamento">
 
                       {([
                         { key: "all" as const, label: "Todos", count: paymentCounts.all },
@@ -3133,7 +3133,7 @@ const Finance = () => {
                           size="sm"
                           aria-pressed={paymentView === option.key}
                           onClick={() => setPaymentView(option.key)}
-                          className={`h-9 min-w-0 gap-1 px-1.5 text-xs sm:gap-1.5 sm:px-3 sm:text-sm ${
+                          className={`h-11 min-w-0 gap-1 rounded-lg px-1 text-xs sm:gap-1.5 sm:px-3 sm:text-sm ${
                             paymentView === option.key
                               ? "bg-card text-foreground shadow-sm hover:bg-card"
                               : "text-muted-foreground"
@@ -3159,7 +3159,7 @@ const Finance = () => {
                         type="button"
                         onClick={() => { setBillingFilter(t.key); if (t.key === "all") { setPaymentView("all"); setReceitaSaudeFilter("all"); setPatientFilter("all"); setFortnightFilter("all"); setBillingSearch(""); } }}
                         aria-pressed={billingFilter === t.key}
-                        className={`inline-flex min-w-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors sm:text-sm ${
+                        className={`inline-flex min-w-0 items-center gap-1.5 min-h-11 rounded-xl border px-3 py-2 text-xs transition-colors sm:text-sm ${
                           billingFilter === t.key
                             ? "border-primary/30 bg-primary/10 font-semibold text-primary"
                             : "border-border bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -3234,8 +3234,8 @@ const Finance = () => {
 
                     const money = (label: string, value: number, tone = "text-foreground") => (
                       <div>
-                        <p className="text-[11px] text-muted-foreground leading-tight">{label}</p>
-                        <p className={`text-sm font-semibold tabular-nums ${tone}`}>{formatBRL(value)}</p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{label}</p>
+                        <p className={`mt-0.5 text-base font-semibold tabular-nums ${tone}`}>{formatBRL(value)}</p>
                       </div>
                     );
 
@@ -3249,17 +3249,17 @@ const Finance = () => {
                           if ((e.target as HTMLElement).closest("button,input,a,[role='combobox']")) return;
                           openSettle(g);
                         }}
-                        className="min-h-[270px] cursor-pointer rounded-2xl border border-border bg-card p-3.5 transition-shadow hover:shadow-md sm:min-h-0 sm:p-4"
+                        className="cursor-pointer rounded-2xl border border-border/80 bg-card p-4 shadow-sm transition-[border-color,box-shadow] hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
                       >
 
                         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)] lg:items-center">
                           {/* Coluna 1 — paciente e modalidade */}
                           <div className="flex items-start gap-3 min-w-0">
-                            <span className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-xs sm:text-sm font-semibold text-foreground/70">
+                            <span className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xs sm:text-sm font-semibold text-primary">
                               {initials || "?"}
                             </span>
                             <div className="min-w-0">
-                              <p className="font-medium text-foreground leading-snug truncate">{g.name}</p>
+                              <p className="text-base font-semibold text-foreground leading-snug break-words">{g.name}</p>
                               <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                                 <span className="rounded-full border border-lilac/30 bg-lilac/10 px-2 py-0.5 font-medium text-foreground/80">
                                   {g.clinicalSeries.length ? "Plano de Atendimento" : "Sessão avulsa"}
@@ -3294,7 +3294,7 @@ const Finance = () => {
                           </div>
 
                           {/* Coluna 2 — valores */}
-                          <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border/60 pt-3 lg:border-0 lg:pt-0">
+                          <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-background/80 p-3 lg:p-3.5">
                             {g.isPlan ? (
                               <>
                                 {money("Valor do plano", g.planValue)}
@@ -3342,11 +3342,11 @@ const Finance = () => {
                                 {sendCount > 1 ? ` · ${sendCount} envios` : ""}
                               </p>
                             )}
-                            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                            <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-11 min-w-0 gap-1.5 border-accent/40 px-2 text-xs leading-tight text-accent hover:bg-accent/10 hover:text-accent sm:h-8 sm:px-3"
+                                className="h-auto min-h-11 min-w-0 gap-2 rounded-xl border-accent/40 px-3 py-2 text-sm leading-snug text-accent hover:bg-accent/10 hover:text-accent sm:text-xs"
                                 disabled={pay === "Pago" || !!sendingBillingKey}
                                 onClick={() => {
                                   if (!g.isPlan && g.clinicalSeries.length > 0) {
@@ -3374,7 +3374,7 @@ const Finance = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-11 min-w-0 gap-1.5 px-2 text-xs leading-tight sm:h-8 sm:px-3"
+                                className="h-auto min-h-11 min-w-0 gap-2 rounded-xl whitespace-normal px-3 py-2 text-sm leading-snug sm:text-xs"
                                 disabled={settling}
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -3384,12 +3384,12 @@ const Finance = () => {
                                 aria-label={`Marcar pagamentos de ${g.name} como não pagos`}
                               >
                                 <Undo2 className="h-3.5 w-3.5" />
-                                <span className="truncate">Marcar não pago</span>
+                                <span className="whitespace-normal">Marcar não pago</span>
                               </Button>
                               ) : (
                               <Button
                                 size="sm"
-                                className="h-11 min-w-0 gap-1.5 bg-moss px-2 text-xs leading-tight text-moss-foreground hover:bg-moss/90 sm:h-8 sm:px-3"
+                                className="h-auto min-h-11 min-w-0 gap-2 rounded-xl bg-moss px-3 py-2 text-sm leading-snug text-moss-foreground hover:bg-moss/90 sm:text-xs"
                                 disabled={quickSettling === g.key}
                                 onClick={(e) => { e.stopPropagation(); quickSettle(g); }}
                                 aria-label={`Dar baixa nas sessões pendentes de ${g.name}`}
@@ -3401,7 +3401,7 @@ const Finance = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-11 min-w-0 gap-1.5 px-2 text-xs sm:h-8 sm:px-3"
+                                className="h-auto min-h-11 min-w-0 gap-2 rounded-xl whitespace-normal px-3 py-2 text-sm sm:text-xs"
                                 onClick={(e) => { e.stopPropagation(); openSettle(g); }}
                                 aria-label={`Ver todos os pagamentos de ${g.name}`}
                               >
@@ -3411,7 +3411,7 @@ const Finance = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-11 min-w-0 gap-1.5 px-2 text-xs sm:h-8 sm:px-3"
+                                className="h-auto min-h-11 min-w-0 gap-2 rounded-xl whitespace-normal px-3 py-2 text-sm sm:text-xs"
                                 onClick={() => setReminderHistoryPlan({ key: g.key, name: g.name })}
                                 aria-label={`Ver histórico de cobranças de ${g.name}`}
                               >
@@ -3445,7 +3445,7 @@ const Finance = () => {
                               variant="ghost"
                               size="sm"
                               onClick={(e) => { e.stopPropagation(); openSettle(g); }}
-                              className="h-10 w-full justify-center gap-1 text-xs text-primary sm:h-8 sm:w-auto lg:self-end"
+                              className="min-h-11 w-full justify-center gap-2 rounded-xl text-sm text-primary sm:w-auto sm:text-xs lg:self-end"
                               aria-label={`Abrir ações financeiras de ${g.name}`}
                             >
                               Ver detalhes
@@ -3457,7 +3457,7 @@ const Finance = () => {
                                 variant="outline"
                                 size="sm"
                                 onClick={(e) => { e.stopPropagation(); setFinanceHistory({ id: g.patientId!, name: g.name }); }}
-                                className="h-10 w-full justify-center gap-1.5 text-xs sm:h-8 sm:w-auto lg:self-end"
+                                className="min-h-11 w-full justify-center gap-2 rounded-xl text-sm sm:w-auto sm:text-xs lg:self-end"
                                 aria-label={`Abrir painel financeiro completo de ${g.name}`}
                               >
                                 <Wallet className="h-3.5 w-3.5" />
